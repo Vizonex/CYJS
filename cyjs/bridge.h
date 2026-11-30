@@ -361,7 +361,6 @@ static JSCFunctionListEntry* CYJS_MakeJSCFunctionListEntries(
     Py_buffer view;
     Py_ssize_t size = PyList_GET_SIZE(names);
     JSCFunctionListEntry* entries = PyMem_Malloc(sizeof(JSCFunctionListEntry) * size);
-    JSCFunctionListEntry e;
     if (entries == NULL){
         PyErr_NoMemory();
         return NULL;

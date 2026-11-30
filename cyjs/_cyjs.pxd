@@ -167,6 +167,7 @@ cdef class Runtime:
 
 cdef class Object:
     cdef:
+        object __weakref__
         readonly Context context
         readonly int32_t tag
         JSValue value

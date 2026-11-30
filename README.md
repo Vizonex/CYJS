@@ -87,7 +87,7 @@ from cyjs import Context, Runtime
 
 
 def main():
-    # You can also provide a runtime if needed it's usage before making multiple contexts however 
+    # You can also provide a runtime if needed it's usage before making multiple contexts however
     # is completely optional
     rt = Runtime()
 
@@ -96,8 +96,9 @@ def main():
     ctx.eval("function add(a, b){ return a + b; }; globalThis.add = add;")
     add_func = ctx.get_global().get("add")
 
-    # 3 
+    # 3
     print(add_func(1, 2))
+
 
 if __name__ == "__main__":
     main()
@@ -112,7 +113,7 @@ from selectolax.lexbor import LexborHTMLParser
 # This example demonstates ways of cracking javascript out of webpages
 # with an expernal HTML Parser and cyjs to handle the javascript logic.
 
-# Know that A True HTML5 Dom-API Might require you to make your own 
+# Know that A True HTML5 Dom-API Might require you to make your own
 # functions and imagination but also reverse engineering the target page.
 
 HTML_PAGE = b"""
@@ -141,10 +142,11 @@ function fake_captcha(name) {
 </html>
 """
 
+
 def main():
     html = LexborHTMLParser(HTML_PAGE)
     captcha = html.css_first("div.captcha > script").text(strip=True)
-    
+
     fake_solver = Context()
     fake_solver.eval(captcha + "\nglobalThis.fake_captcha = fake_captcha;")
     result = fake_solver.get_global().invoke("fake_captcha", "123")
@@ -152,9 +154,9 @@ def main():
     # "123-key"
     print(result)
 
+
 if __name__ == "__main__":
     main()
-
 ```
 
 There will be more examples in a future update.

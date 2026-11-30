@@ -7,7 +7,7 @@ from pathlib import Path
 from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
 
-use_system_lib = bool(int(os.environ.get("QUICKJS_USE_SYSTEM_LIB", 0)))
+use_system_lib = bool(int(os.environ.get("QUICKJS_USE_SYSTEM_LIB", "0")))
 
 QUICKJS_DIR = Path("quickjs")
 
@@ -19,7 +19,7 @@ quickjs_sources = list(
             QUICKJS_DIR / "libregexp.c",
             QUICKJS_DIR / "libunicode.c",
             QUICKJS_DIR / "quickjs.c",
-            QUICKJS_DIR / "quickjs-libc.c"
+            QUICKJS_DIR / "quickjs-libc.c",
         ],
     )
 )
@@ -67,7 +67,7 @@ EXTRA_IGNORE_COMPILE_ARGS = (
         "-Wno-array-bounds",
         "-fvisibility=hidden",
         "-D_DEFAULT_SOURCE",
-        "-D_GNU_SOURCE"
+        "-D_GNU_SOURCE",
     ]
 )
 
@@ -161,7 +161,6 @@ def pyx_ext(file: str):
         # NOTE: You will need to fix stdalign.h like I did if yours didn't exist - Vizonex
         extra_compile_args=EXTRA_COMPILE_ARGS,
     )
-
 
 
 class quickjs_build_cmake_ext(build_ext):
@@ -326,10 +325,7 @@ if __name__ == "__main__":
     if sys.platform == "win32":
         setup(
             ext_modules=[
-                Extension(
-                    "cyjs._cyjs",
-                    ["cyjs/_cyjs.pyx"]
-                ),
+                Extension("cyjs._cyjs", ["cyjs/_cyjs.pyx"]),
             ],
             cmdclass={"build_ext": quickjs_build_cmake_ext},
         )
