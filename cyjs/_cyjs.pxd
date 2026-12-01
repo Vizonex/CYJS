@@ -144,7 +144,7 @@ cdef class Runtime:
     cpdef MemoryUsage compute_memory_usage(self)
     cpdef object dump_memory_usage(self, object file)
 
-    cpdef object execute_pending_job(self) # -> Context | None
+    cpdef bint execute_pending_job(self)
 
     cpdef bint is_job_pending(self)
 
