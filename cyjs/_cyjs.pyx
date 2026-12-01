@@ -162,11 +162,8 @@ cdef class Runtime:
         ret = JS_ExecutePendingJob(self.rt, &ctx)
         if ret < 1:
             self.raise_exception()
-            return None     
-        # py_context = <Context>JS_GetContextOpaque(ctx)
-        # if py_context._cb_exception:
-        #     raise py_context._cb_exception
-        return None
+            return 0
+        return <bint>ret
 
 
     cpdef bint is_job_pending(self):
