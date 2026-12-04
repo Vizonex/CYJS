@@ -8,7 +8,6 @@ _T = TypeVar("_T")
 class JSError(Exception):
     """Represents Numerous Exceptions raised from CYJS"""
 
-    ...
 
 class MemoryUsage:
     malloc_size: int
@@ -51,7 +50,7 @@ class Runtime:
     def __init__(self) -> None: ...
     def compute_memory_usage(self) -> Any: ...
     def dump_memory_usage(self, file: object) -> object: ...
-    def execute_pending_job(self) -> object: ...
+    def execute_pending_job(self) -> bool: ...
     def is_job_pending(self) -> bool: ...
     def run_gc(self) -> Any:
         """
@@ -59,14 +58,13 @@ class Runtime:
 
         **Warning!** Use at your own risk.
         """
-        ...
 
     def set_memory_limit(self, limit: int) -> Any: ...
     def set_max_stack_size(self, max_stack_size: int) -> Any: ...
     def update_statck_top(self) -> Any: ...
     def set_promise_hook(
         self,
-        func: Callable[["Context", PromiseHookType, Promise, Promise | None], None],
+        func: Callable[[Context, PromiseHookType, Promise, Promise | None], None],
     ) -> object: ...
     def new_class(
         self,
@@ -115,7 +113,6 @@ class Object:
         NOTE: for best results, using third party libraries like orjson
         or msgspec are advised.
         """
-        ...
 
     @property
     def tag(self):  # -> signed int:
@@ -142,7 +139,6 @@ class Object:
         promise: bool = ...,
     ) -> object:
         """evaluates javascript code"""
-        ...
 
     def eval_module(
         self,
@@ -153,7 +149,6 @@ class Object:
         promise: bool = ...,
     ) -> object:
         """evaluates javascript module code"""
-        ...
 
 # TODO: Provide Generic typehinting capabilites in the actual cython code.
 # Like how frozenlist does it or through a simillar mechanism...
@@ -163,7 +158,7 @@ class JSFunction(Generic[_P, _T]):
     def __call__(self, *args: _P.args, **kwargs: _P.kwargs) -> _T: ...
     @property
     def object(self) -> Object:
-        pass
+        ...
 
 class JSClass(Generic[_T]):
     runtime: Runtime
@@ -205,7 +200,6 @@ class Context:
         promise: bool = ...,
     ) -> object:
         """evaluates javascript code"""
-        ...
 
     def eval_module(
         self,
@@ -216,7 +210,6 @@ class Context:
         promise: bool = ...,
     ) -> object:
         """evaluates javascript module code"""
-        ...
 
     def get_global(self) -> Object: ...
     def json_parse(self, json: object) -> Object: ...
@@ -224,13 +217,11 @@ class Context:
         """Implements a Shortcut for converting a global object to a python
         object and setting a value to utilize
         off of."""
-        ...
 
     def set(
         self, name: bytes | str, item: object | Object | Promise | JSFunction
     ) -> None:
         """Sets an item to the current globalThis object"""
-        ...
 
     def add_function(
         self, func: Callable[_P, _T], name: str | bytes | None = None, magic: int = 11
@@ -264,7 +255,6 @@ class Context:
         backtrace_barrier: bool = ...,
         promise: bool = ...,
     ) -> Any: ...
-
     def add_class(self, js_cls: JSClass[Any]):
         """
         binds a JSClass Globally to globalThis
@@ -273,7 +263,7 @@ class Context:
             attribute of this context \
             as a shortcut and calling `runtime.new_class(...)` beforehand
         """
-    
+
     def set_script_arguments(self, *args: str):
         """adds script arguments simillar to js_std_add_helpers however
         it only sends in the "scriptArgs" data, if empty
@@ -283,36 +273,29 @@ class Context:
         """
         implements console printing functions.
         """
-    
+
     def add_std_helpers(self, *args):
         """functions the same as js_std_add_helpers."""
 
 class CancelledError(Exception):
     """Promise was rejected"""
 
-    ...
-
 class InvalidStateError(Exception):
     """Promise on inavlid state"""
 
-    ...
-
 class Promise(Object):
-    def add_done_callback(self, fn: Callable[["Promise"], None]) -> object:
+    def add_done_callback(self, fn: Callable[[Promise], None]) -> object:
         """Attaches a callable callback when promise finishes or raises an exception"""
-        ...
 
-    def exception(self) -> BaseException: ...
+    def exception(self) -> BaseException | None: ...
     def done(self) -> bool: ...
-    def remove_done_callback(self, fn: Callable[["Promise"], None]) -> int:
+    def remove_done_callback(self, fn: Callable[[Promise], None]) -> int:
         """Remove all instances of a callback from the "call when done" list.
 
         Returns the number of callbacks removed.
         """
-        ...
 
     def result(self) -> Any: ...
     def poll(self) -> Any:
         """Polls QuickJS Eventloop a single cycle while attempting
         to wait for this Promise to complete"""
-        ...
