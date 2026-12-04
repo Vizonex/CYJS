@@ -6,16 +6,20 @@ readme = "README.md"
 authors = [
     { name = "Vizonex", email = "VizonexBusiness@gmail.com" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 
 [tool.cibuildwheel]
 build-frontend = "build"
-# enable = ["cpython-freethreading"]
-
 
 [build-system]
 requires = ["setuptools", "cython", "wheel"]
+
+[dependency-groups]
+dev = [
+    "cython>=3.3.2",
+    "setuptools>=84.2.1",
+]
 
 
 [tool.setuptools]
@@ -31,4 +35,10 @@ version = {attr = "cyjs.__version__"}
 [project.optional-dependencies]
 cli = [
     "typer>=0.27.2",
+]
+
+[tool.ruff.lint]
+select = [
+  "I",
+  "UP",
 ]
