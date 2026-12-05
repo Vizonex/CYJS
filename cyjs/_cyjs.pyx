@@ -16,6 +16,11 @@ from cpython.unicode cimport PyUnicode_FromString, PyUnicode_FromStringAndSize
 
 from .quickjs cimport *
 
+cimport cython
+
+# TODO: I'm writing a new cython utils library and a yyjson writer would be a good use-case here...
+
+import json
 
 cdef extern from "Python.h":
     # tweaked signature just a little for our purposes...
@@ -24,15 +29,6 @@ cdef extern from "Python.h":
     void Py_XDECREF(object)
     void Py_XINCREF(object)
     object PyList_GET_ITEM(object p, Py_ssize_t pos)
-
-
-
-
-cimport cython
-
-# TODO: I'm writing a new cython utils library and a yyjson writer would be a good use-case here...
-
-import json
 
 
 cdef class JSError(Exception):
