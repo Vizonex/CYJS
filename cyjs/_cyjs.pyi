@@ -8,7 +8,6 @@ _T = TypeVar("_T")
 class JSError(Exception):
     """Represents Numerous Exceptions raised from CYJS"""
 
-
 class MemoryUsage:
     malloc_size: int
     malloc_limit: int
@@ -157,8 +156,7 @@ class JSFunction(Generic[_P, _T]):
 
     def __call__(self, *args: _P.args, **kwargs: _P.kwargs) -> _T: ...
     @property
-    def object(self) -> Object:
-        ...
+    def object(self) -> Object: ...
 
 class JSClass(Generic[_T]):
     runtime: Runtime
