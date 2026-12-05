@@ -16,6 +16,11 @@ from cpython.unicode cimport PyUnicode_FromString, PyUnicode_FromStringAndSize
 
 from .quickjs cimport *
 
+cimport cython
+
+# TODO: I'm writing a new cython utils library and a yyjson writer would be a good use-case here...
+
+import json
 
 cdef extern from "Python.h":
     # tweaked signature just a little for our purposes...
@@ -24,15 +29,6 @@ cdef extern from "Python.h":
     void Py_XDECREF(object)
     void Py_XINCREF(object)
     object PyList_GET_ITEM(object p, Py_ssize_t pos)
-
-
-
-
-cimport cython
-
-# TODO: I'm writing a new cython utils library and a yyjson writer would be a good use-case here...
-
-import json
 
 
 cdef class JSError(Exception):
@@ -155,18 +151,15 @@ cdef class Runtime:
         if CYJS_DumpMemoryUsage(self.rt, file) < 0:
             raise
 
-    cpdef object execute_pending_job(self):
+    cpdef bint execute_pending_job(self):
         cdef JSContext* ctx = NULL
         cdef Context py_context
-        if self.is_job_pending():
-            if JS_ExecutePendingJob(self.rt, &ctx) < 0:
-                self.raise_exception()
-                return None
-            
-            py_context = <Context>JS_GetContextOpaque(ctx)
-            if py_context._cb_exception:
-                raise py_context._cb_exception
-        return None
+        cdef int ret 
+        ret = JS_ExecutePendingJob(self.rt, &ctx)
+        if ret < 1:
+            self.raise_exception()
+            return 0
+        return <bint>ret
 
 
     cpdef bint is_job_pending(self):
