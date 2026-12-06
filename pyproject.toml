@@ -15,6 +15,9 @@ build-frontend = "build"
 requires = ["setuptools", "cython", "wheel"]
 
 [dependency-groups]
+cibuildwheel = [
+    "cibuildwheel>=4.3.5",
+]
 dev = [
     "cython>=3.3.2",
     "setuptools>=84.2.1",
