@@ -16,19 +16,12 @@ def test_cclousre_bug_13() -> None:
     """
     SEE: https://github.com/Vizonex/CYJS/issues/13
     """
-    # NOTE: Cyjs needs this kept isolated.
-    code = dedent("""
-    import cyjs
     def format_it(f: str):
         return f"{f} with data!"
-
-
-    ctx = cyjs.Context()
+    ctx = Context()
     ctx.set("format_it", ctx.add_function(format_it, "format_it"))
     result = ctx.eval('globalThis.format_it("item")')
     assert result == "item with data!"
-    """)
-    subprocess.run((sys.executable, "-c", code), check=True)
 
 
 def test_cclosure_eval(ctx: Context) -> None:
