@@ -1,8 +1,10 @@
-import pytest
-from textwrap import dedent
-from cyjs._cyjs import Context
 import subprocess
 import sys
+from textwrap import dedent
+
+import pytest
+
+from cyjs import Context
 
 
 # oldest trick in the book...
