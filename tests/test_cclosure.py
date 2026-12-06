@@ -1,6 +1,10 @@
+import subprocess
+import sys
+from textwrap import dedent
+
 import pytest
 
-from cyjs._cyjs import Context
+from cyjs import Context
 
 
 # oldest trick in the book...
@@ -8,14 +12,13 @@ def add(a: int, b: int) -> int:
     return a + b
 
 
-def format_it(f: str):
-    return f"{f} with data!"
-
-
-def test_cclousre_bug_13(ctx: Context) -> None:
+def test_cclousre_bug_13() -> None:
     """
     SEE: https://github.com/Vizonex/CYJS/issues/13
     """
+    def format_it(f: str):
+        return f"{f} with data!"
+    ctx = Context()
     ctx.set("format_it", ctx.add_function(format_it, "format_it"))
     result = ctx.eval('globalThis.format_it("item")')
     assert result == "item with data!"
