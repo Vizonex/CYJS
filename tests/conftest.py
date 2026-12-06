@@ -8,6 +8,6 @@ def rt():
     return Runtime()
 
 
-@pytest.fixture(scope="function", autouse=True)
+@pytest.fixture()
 def ctx() -> Context:
     return Context()

@@ -114,15 +114,12 @@ class Object:
         """
 
     @property
-    def tag(self):  # -> signed int:
-        ...
-    def get(self, key):  # -> object:
-        ...
-    def set(self, key: object, value: object):  # -> None:
-        ...
+    def tag(self) -> int: ...
+    def get(self, key: str) -> Any: ...
+    def set(self, key: str, value: object) -> None: ...
     def __call__(self, *args):  # -> object:
         ...
-    def invoke(self, func: object, *args):  # -> object:
+    def invoke(self, func: object, *args: Any):  # -> object:
         ...
     def items(self) -> _ObjectItemsView: ...
     def values(self) -> _ObjectValuesView: ...
@@ -173,7 +170,7 @@ class Context:
     runtime: Runtime
     def __init__(
         self,
-        runtime: Runtime = ...,
+        runtime: Runtime | None = ...,
         base_objects: bool = ...,
         date: bool = ...,
         intrinsic_eval: bool = ...,
@@ -262,7 +259,7 @@ class Context:
             as a shortcut and calling `runtime.new_class(...)` beforehand
         """
 
-    def set_script_arguments(self, *args: str):
+    def set_script_arguments(self, *args: Any):
         """adds script arguments simillar to js_std_add_helpers however
         it only sends in the "scriptArgs" data, if empty
         this will be an empty array."""
@@ -272,8 +269,26 @@ class Context:
         implements console printing functions.
         """
 
-    def add_std_helpers(self, *args):
+    def add_std_helpers(self, *args: Any):
         """functions the same as js_std_add_helpers."""
+
+    def compile_bytecode(
+        self, code: str | bytes | bytearray | memoryview[int], name: str = "<input>"
+    ) -> bytes:
+        """Compiles python code into bytecode
+
+        :param code: a string or bytes of code to compile.
+        :param name: the name of the input being compiled.
+        """
+
+    def eval_bytecode(self, data: bytes | bytearray | memoryview[int]) -> Any:
+        """evaluates compiled bytecode normally
+        from the :function:`.compile_bytecode`
+        remember not to evaluate untrusted bytecode!
+
+        :param data: the bytecode to evaluate.
+        :returns: an object
+        """
 
 class CancelledError(Exception):
     """Promise was rejected"""

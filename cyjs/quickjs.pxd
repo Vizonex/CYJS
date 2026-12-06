@@ -616,6 +616,13 @@ cdef extern from "quickjs-libc.h":
     void js_std_set_worker_new_context_func(context_func func)
 
 
+    enum:
+        JS_WRITE_OBJ_BYTECODE
+    enum:
+        JS_READ_OBJ_BYTECODE
+
+
+
 
 
     

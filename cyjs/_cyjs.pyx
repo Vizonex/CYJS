@@ -1,6 +1,6 @@
 # cython: freethreading_compatible = True
 from cpython.bool cimport PyBool_FromLong
-from cpython.buffer cimport PyObject_CheckBuffer
+from cpython.buffer cimport PyObject_CheckBuffer, PyBUF_SIMPLE, PyObject_GetBuffer, PyBuffer_Release
 from cpython.bytes cimport PyBytes_FromStringAndSize
 from cpython.exc cimport (PyErr_CheckSignals, PyErr_NoMemory, PyErr_Occurred,
                           PyErr_SetObject, PyErr_WriteUnraisable)
@@ -15,7 +15,7 @@ from cpython.type cimport PyType_Check
 from cpython.unicode cimport PyUnicode_FromString, PyUnicode_FromStringAndSize
 
 from .quickjs cimport *
-
+from libc.limits cimport LLONG_MAX
 cimport cython
 
 # TODO: I'm writing a new cython utils library and a yyjson writer would be a good use-case here...
@@ -1033,7 +1033,7 @@ cdef JSValue pyjs_constructor(JSContext* ctx, JSValue new_target, int argc, JSVa
 
 cdef class Context: # type: ignore
     def __init__(self,
-        Runtime runtime = Runtime(),
+        Runtime runtime = None,
         bint base_objects = True,
         bint date = True,
         bint intrinsic_eval = True,
@@ -1049,6 +1049,9 @@ cdef class Context: # type: ignore
         bint dom_exception = True,
         bint promise = True
     ) -> None:
+        if not runtime:
+            runtime = Runtime()
+        
 
         self.rt = runtime.rt
         # TODO: Enable Raw Settings also...
@@ -1125,26 +1128,26 @@ cdef class Context: # type: ignore
         if cyjs_get_buffer(fs, &fs_view) < 0:
             cyjs_release_buffer(&view)
             raise
+        try:
+            flags = JS_EVAL_TYPE_MODULE if module else JS_EVAL_TYPE_GLOBAL
+            if strict:
+                flags |= JS_EVAL_FLAG_STRICT
+            if backtrace_barrier:
+                flags |= JS_EVAL_FLAG_BACKTRACE_BARRIER
+            if promise:
+                flags |= JS_EVAL_FLAG_ASYNC
 
-        flags = JS_EVAL_TYPE_MODULE if module else JS_EVAL_TYPE_GLOBAL
-        if strict:
-            flags |= JS_EVAL_FLAG_STRICT
-        if backtrace_barrier:
-            flags |= JS_EVAL_FLAG_BACKTRACE_BARRIER
-        if promise:
-            flags |= JS_EVAL_FLAG_ASYNC
 
-
-        val = JS_Eval(
-            self.ctx,
-            <const char*>view.buf,
-            <size_t>view.len,
-            <const char*>fs_view.buf,
-            flags
-        )
-
-        cyjs_release_buffer(&view)
-        cyjs_release_buffer(&fs_view)
+            val = JS_Eval(
+                self.ctx,
+                <const char*>view.buf,
+                <size_t>view.len,
+                <const char*>fs_view.buf,
+                flags
+            )
+        finally:
+            cyjs_release_buffer(&view)
+            cyjs_release_buffer(&fs_view)
         
         self.raise_exception()
         
@@ -1427,8 +1430,94 @@ cdef class Context: # type: ignore
         """functions the same as js_std_add_helpers."""
         js_std_add_helpers(self.ctx, 0, NULL)
         self.set("scriptArgs", list(args))
-        
 
+    # Taken from quickjs-ng's version with added room for 
+    # bytes and str support.
+    def compile_bytecode(self, object code, str name = "<input>"):
+        """Compiles python code into bytecode 
+        
+        :param code: a string or bytes of code to compile.
+        :param name: the name of the input being compiled.
+        """
+
+        cdef Py_buffer view, fs_view
+        cdef JSValue val
+        cdef int flags = 0
+        cdef object fs =  CYJS_FSConvert(name) if name else b"<input>"
+        cdef uint8_t* buffer
+        cdef size_t size
+        cdef bytes result
+
+        if cyjs_get_buffer(code, &view) < 0:
+            raise
+        
+        if cyjs_get_buffer(fs, &fs_view) < 0:
+            cyjs_release_buffer(&view)
+            raise
+
+        try:
+            val = JS_Eval(
+                self.ctx, 
+                <const char*>view.buf, 
+                <size_t>view.len,
+                <char*>fs_view.buf,
+                JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY
+            )
+        finally:
+            cyjs_release_buffer(&view)
+            cyjs_release_buffer(&fs_view)
+        
+        if JS_IsException(val):
+            raise JSError.new(self.ctx, val)
+
+        # to prevent memory leakage of cutoffs if PyBytes_FromStringAndSize fails.
+        # because unlike C, Cython simply chooses to exit on failure. 
+        try:
+            buffer = JS_WriteObject(self.ctx, &size, val, JS_WRITE_OBJ_BYTECODE)
+            # quickjs-ng's version is a bit overkill raising as a OverflowError
+            # really it should be a MemoryError as it would fail to allocate 
+            # everything
+            if size > LLONG_MAX:
+                raise MemoryError
+            result = PyBytes_FromStringAndSize(<const char*>buffer, size)
+        finally:
+            js_free(self.ctx, buffer)
+        return result
+
+    def eval_bytecode(self, object data):
+        """evaluates compiled bytecode normally 
+        from the :function:`.compile_bytecode`
+        remember not to evaluate untrusted bytecode!
+        
+        :param data: the bytecode to evaluate.
+        :returns: an object
+        """
+
+        # will use Py_buffer for this job simply because it's 
+        # a better system and tool.
+        cdef Py_buffer bytecode
+        cdef JSValue ret
+        cdef JSValue value
+        
+        # this should be bytes and not string hence why were 
+        # not using the forked msgspec API here.
+        if PyObject_GetBuffer(data, &bytecode, PyBUF_SIMPLE) < 0:
+            raise
+
+        try:
+            value = JS_ReadObject(
+                self.ctx, 
+                <uint8_t*>bytecode.buf, 
+                bytecode.len, 
+                JS_READ_OBJ_BYTECODE
+            )
+        finally:
+            PyBuffer_Release(&bytecode)
+
+        if JS_IsException(value):
+            raise JSError.new(self.ctx, value)
+        ret = JS_EvalFunction(self.ctx, value)
+        return to_python(self.ctx, ret)
 
 
 

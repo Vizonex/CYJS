@@ -8,7 +8,6 @@ authors = [
 ]
 requires-python = ">=3.11"
 
-
 [tool.cibuildwheel]
 build-frontend = "build"
 
@@ -19,8 +18,12 @@ requires = ["setuptools", "cython", "wheel"]
 dev = [
     "cython>=3.3.2",
     "setuptools>=84.2.1",
+    "pytest>=9.2.0"
 ]
 
+test = [
+    "pytest>=9.2.0"
+]
 
 [tool.setuptools]
 zip-safe = false
